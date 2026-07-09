@@ -1,0 +1,542 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI",
+          "mode": "list",
+          "cachedResultName": "Uji coba n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "7fe6d40a-2695-4b7a-a039-76d4b29f218a",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "7eUFRWMSuVT3D8Tt",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b2494163-ec20-4b82-9e6f-562e25a4f70e",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "00d78028-f9b6-41cd-a28a-00ccebd5debf",
+              "leftValue": "={{ $json.Hasil }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8381fce1-321b-4357-ad2d-fd4d197c1b86",
+              "leftValue": "={{ $json.Nama }}   is empty",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b91d58ae-3d25-46ac-8fb0-d4759f362254",
+              "leftValue": "={{ (() => {   const bulanMap = {     'Januari':0,'Februari':1,'Maret':2,'April':3,'Mei':4,'Juni':5,     'Juli':6,'Agustus':7,'September':8,'Oktober':9,'November':10,'Desember':11   };   const parts = $json['Tanggal Mulai'].split(' ');   const tgl = new Date(parseInt(parts[2]), bulanMap[parts[1]], parseInt(parts[0]));   return tgl.toDateString(); })() }}",
+              "rightValue": "={{ new Date().toDateString() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        144,
+        0
+      ],
+      "id": "3b45d885-c5a5-4a51-96b5-085ccb49cbb6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1nSd1bVCWBjSW8_MsCV_PdqS18bq6EQI0",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        368,
+        -128
+      ],
+      "id": "bbe876d0-1e0a-45de-bfb0-6c994d62f56d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "omaClLKzqsNDkfeD",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=Surat Perjanjian Kerja - {{ $json.Nama }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; color: #333; line-height: 1.6; max-width: 600px;\">\n  <p>Yth. <b>{{ $json.Nama }}</b>,</p>\n\n  <p>Bersama email ini kami sampaikan bahwa dokumen Perjanjian Kerja Waktu Tertentu (PKWT) Anda telah diterbitkan dengan rincian sebagai berikut:</p>\n\n  <table style=\"border-collapse: collapse; margin: 16px 0;\">\n    <tr>\n      <td style=\"padding: 4px 12px 4px 0; color: #666;\">Nama</td>\n      <td style=\"padding: 4px 0;\">: <b>{{ $json.Nama }}</b></td>\n    </tr>\n    <tr>\n      <td style=\"padding: 4px 12px 4px 0; color: #666;\">Durasi PKWT</td>\n      <td style=\"padding: 4px 0;\">: {{ $json.PKWT }}</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 4px 12px 4px 0; color: #666;\">Tanggal Mulai</td>\n      <td style=\"padding: 4px 0;\">: {{ new Date(Date.UTC(1899,11,30) + $json['Tanggal Mulai']*86400000).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) }}</td>\n    </tr>\n  </table>\n\n  <p>Silakan unduh dan periksa dokumen lengkap melalui tautan berikut:</p>\n  <p>\n    <a href=\"{{ $json.Dokumen }}\" style=\"display: inline-block; background-color: #1a73e8; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px;\">\n      Lihat Dokumen PKWT\n    </a>\n  </p>\n\n  <p>Mohon untuk membaca dan memahami isi perjanjian tersebut. Jika ada pertanyaan, jangan ragu untuk menghubungi tim HRD.</p>\n\n  <p>Terima kasih.</p>\n\n  <p>\n    Hormat kami,<br>\n    <b>Tim HRD</b>\n  </p>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -128
+      ],
+      "id": "00580175-8773-4d5a-887a-cbbefba0a93c",
+      "name": "Send a message",
+      "webhookId": "f21f891a-aad5-4d3f-8516-a7280519357a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZchmH12MToI9YOnu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI",
+          "mode": "list",
+          "cachedResultName": "Uji coba n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "No.": "={{ $('Download file').item.json['No.'] }}",
+            "Hasil": "Terkirim ✅",
+            "row_number": 0,
+            "Nama": "= {{ $('Download file').item.json.Nama }}",
+            "PKWT": "={{ $('Download file').item.json.PKWT }}",
+            "Dokumen": "={{ $('Download file').item.json.Dokumen }}",
+            "Email": "={{ $('Download file').item.json.Email }}",
+            "Tanggal Mulai": "={{ $('Download file').item.json['Tanggal Mulai'] }}",
+            "Disetujui": "={{ $('Download file').item.json.Disetujui }}"
+          },
+          "matchingColumns": [
+            "No."
+          ],
+          "schema": [
+            {
+              "id": "No.",
+              "displayName": "No.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nama",
+              "displayName": "Nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PKWT",
+              "displayName": "PKWT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dokumen",
+              "displayName": "Dokumen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal Mulai",
+              "displayName": "Tanggal Mulai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Disetujui",
+              "displayName": "Disetujui",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Hasil",
+              "displayName": "Hasil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "labelIds",
+              "displayName": "labelIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        -128
+      ],
+      "id": "9454c77c-606c-4fd9-a895-9a53e39ce1c1",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "v6LZ1gcNpiB1uX1l",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        192
+      ],
+      "id": "a2784bbe-53b4-4788-9be9-cd0e95504581",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI",
+          "mode": "list",
+          "cachedResultName": "Uji coba n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UaEVCqibYUXoiG2XEVTxp4Bg5-8cIg5kC9ZkZuxLNDI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        192
+      ],
+      "id": "69e7aada-30ea-4409-bcf5-542a7a6acc92",
+      "name": "Get all rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "v6LZ1gcNpiB1uX1l",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c399a201-b25d-4580-9676-860201d4c804",
+              "leftValue": "={{ $json.Disetujui }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1bea31df-af61-430a-a894-4efdaf81778e",
+              "leftValue": "={{ $json.Hasil }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "76059173-bc6f-4068-823d-bcc40dd39d29",
+              "leftValue": "={{ (() => {   const bulanMap = {     'Januari':0,'Februari':1,'Maret':2,'April':3,'Mei':4,'Juni':5,     'Juli':6,'Agustus':7,'September':8,'Oktober':9,'November':10,'Desember':11   };   const parts = $json['Tanggal Mulai'].split(' ');   const tgl = new Date(parseInt(parts[2]), bulanMap[parts[1]], parseInt(parts[0]));   return tgl.toDateString(); })() }}",
+              "rightValue": "={{ new Date().toDateString() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        192
+      ],
+      "id": "a1c5d794-54a7-433c-a207-ff3f7dfdae70",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get all rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all rows": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e13a0da8-573d-466f-96e7-1b182c8e511b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8669d9d34556e05ea11780d990e24fffe6134aefc11190deb442f9bcbb5561c"
+  },
+  "nodeGroups": [],
+  "id": "gI7hSK4brqehByHb",
+  "tags": []
+}
